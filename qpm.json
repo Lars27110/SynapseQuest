@@ -4,12 +4,12 @@
   "sharedDir": "shared",
   "dependenciesDir": "extern",
   "info": {
-    "name": "s",
-    "id": "false",
+    "name": "Synapse-quest",
+    "id": "Synapse-quest",
     "version": "0.1.0",
-    "url": null,
+    "url": https://github.com/Lars27110/Synapse-quest,
     "additionalData": {
-      "overrideSoName": "libfalse.so",
+      "overrideSoName": "libsynapse.so",
       "cmake": true
     }
   },
