@@ -1,28 +1,18 @@
-#include "main.hpp"
-#include "beatsaber-hook/shared/utils/hooking.hpp"
-#include "beatsaber-hook/shared/utils/logging.hpp"
+#include "lapiz/shared/zenject/Zenjector.hpp"
+#include "paper/shared/View.hpp"
 
-static ModInfo modInfo; // Informations sur le mod
-
-// Logger pour voir ce qui se passe dans SideQuest
-Logger& getLogger() {
-    static Logger* logger = new Logger(modInfo);
-    return *logger;
+// On enregistre le menu Synapse dans le jeu
+void RegisterUI(Lapiz::Zenject::Zenjector* zenjector) {
+    // C'est ici qu'on dira à Paper de charger ton fichier .bsml (ou l'équivalent)
+    // zenjector->Install<Synapse::UI::MainFlowCoordinator*>(...);
 }
 
-// Cette fonction est appelée au tout début, quand le jeu charge le mod
-extern "C" void setup(ModInfo& info) {
-    info.id = MOD_ID;
-    info.version = VERSION;
-    modInfo = info;
-    getLogger().info("Synapse Quest chargé avec succès !");
-} Gardener
-
-// Cette fonction est appelée quand le jeu est prêt
 extern "C" void load() {
     il2cpp_functions::Init();
     
-    getLogger().info("Installation des hooks de Synapse...");
+    // On utilise Lapiz pour injecter le mod dans les menus du jeu
+    auto zenjector = Lapiz::Zenject::Zenjector::Get();
+    RegisterUI(zenjector);
     
-    // C'est ici qu'on ajoutera les "Hooks" pour le multijoueur et les menus
+    getLogger().info("Synapse chargé avec Paper sur 1.40.8 !");
 }
