@@ -1,36 +1,28 @@
 #include "main.hpp"
+#include "beatsaber-hook/shared/utils/hooking.hpp"
+#include "beatsaber-hook/shared/utils/logging.hpp"
 
-#include "scotland2/shared/modloader.h"
+static ModInfo modInfo; // Informations sur le mod
 
-static modloader::ModInfo modInfo{MOD_ID, VERSION, 0};
-// Stores the ID and version of our mod, and is sent to
-// the modloader upon startup
-
-// Loads the config from disk using our modInfo, then returns it for use
-// other config tools such as config-utils don't use this config, so it can be
-// removed if those are in use
-Configuration &getConfig() {
-  static Configuration config(modInfo);
-  return config;
+// Logger pour voir ce qui se passe dans SideQuest
+Logger& getLogger() {
+    static Logger* logger = new Logger(modInfo);
+    return *logger;
 }
 
-// Called at the early stages of game loading
-MOD_EXTERN_FUNC void setup(CModInfo *info) noexcept {
-  *info = modInfo.to_c();
+// Cette fonction est appelée au tout début, quand le jeu charge le mod
+extern "C" void setup(ModInfo& info) {
+    info.id = MOD_ID;
+    info.version = VERSION;
+    modInfo = info;
+    getLogger().info("Synapse Quest chargé avec succès !");
+} Gardener
 
-  getConfig().Load();
-
-  // File logging
-  Paper::Logger::RegisterFileContextId(PaperLogger.tag);
-
-  PaperLogger.info("Completed setup!");
-}
-
-// Called later on in the game loading - a good time to install function hooks
-MOD_EXTERN_FUNC void late_load() noexcept {
-  il2cpp_functions::Init();
-
-  PaperLogger.info("Installing hooks...");
-
-  PaperLogger.info("Installed all hooks!");
+// Cette fonction est appelée quand le jeu est prêt
+extern "C" void load() {
+    il2cpp_functions::Init();
+    
+    getLogger().info("Installation des hooks de Synapse...");
+    
+    // C'est ici qu'on ajoutera les "Hooks" pour le multijoueur et les menus
 }
