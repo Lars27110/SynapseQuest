@@ -1,75 +1,23 @@
 {
-  "$schema": "https://raw.githubusercontent.com/QuestPackageManager/QPM.Package/refs/heads/main/qpm.schema.json",
-  "version": "0.1.0",
   "sharedDir": "shared",
-  "dependenciesDir": "extern",
-  "info": {
-    "name": "Synapse-quest",
-    "id": "Synapse-quest",
-    "version": "0.1.0",
-    "url": https://github.com/Lars27110/Synapse-quest,
-    "additionalData": {
-      "overrideSoName": "libsynapse.so",
-      "cmake": true
-    }
-  },
-  "workspace": {
-    "scripts": {
-      "build": [
-        "pwsh ./scripts/build.ps1"
-      ],
-      "clean": [
-        "pwsh ./scripts/build.ps1 -clean"
-      ],
-      "copy": [
-        "pwsh ./scripts/copy.ps1 $0:?"
-      ],
-      "logcat": [
-        "pwsh ./scripts/start-logging.ps1"
-      ],
-      "qmod": [
-        "pwsh ./scripts/build.ps1",
-        "pwsh ./scripts/createqmod.ps1"
-      ],
-      "restart": [
-        "pwsh ./scripts/restart-game.ps1"
-      ],
-      "stack": [
-        "pwsh ./scripts/ndk-stack.ps1"
-      ],
-      "tomb": [
-        "pwsh ./scripts/pull-tombstone.ps1"
-      ]
-    },
-    "qmodIncludeDirs": [
-      "./build",
-      "./extern/libs"
-    ],
-    "qmodIncludeFiles": [],
-    "qmodOutput": "./s.qmod"
-  },
   "dependencies": [
     {
       "id": "beatsaber-hook",
-      "versionRange": "^7.4.2",
+      "versionRange": "^3.9.0",
       "additionalData": {}
     },
     {
-      "id": "scotland2",
-      "versionRange": "^0.1.4",
-      "additionalData": {
-        "includeQmod": false
-      }
-    },
-    {
-      "id": "paper",
-      "versionRange": "^3.0.0",
-      "additionalData": {}
-    },
-    {
-      "id": "bs-cordl",
-      "versionRange": "^4300.0.0",
+      "id": "questui",
+      "versionRange": "^0.15.0",
       "additionalData": {}
     }
-  ]
+  ],
+  "id": "SynapseQuest",
+  "name": "SynapseQuest",
+  "version": "1.1.14",
+  "author": "Axel",
+  "description": "Portage de Synapse pour Meta Quest",
+  "additionalData": {
+    "overrideSoName": "libSynapseQuest.so"
+  }
 }
