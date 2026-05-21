@@ -11,10 +11,21 @@ This port was done with the help of Gemini. (But that doesn't mean it's bad.)
 
 ### To-do
 
-  - [ ] Server connection system
-  - [ ] Custom Lobby
-  - [ ] Event Intro
-  - [ ]  Custom lobby (on the server)
+  - [ ] Loading assets in the main menu
+        
+  - [ ] Loading events
+        
+  - [ ] Promotional Image
+        
+  - [ ] Menu Logo
+
+  - [ ] Event lobby
+        
+  - [ ] .so and .qmod compilation error
+
+  - [x] RSIH map compatibility
+
+  - [ ] EXSII map compatibility
   
 ## Credits
 
