@@ -11,7 +11,7 @@ Synapse is a live event organization mod that allows for the connection and part
 
 This port was done with the help of Gemini. (But that doesn't mean it's bad.)
 
-### To-do
+### To-do (Priority)
 
   - [ ] Loading assets in the main menu
         
@@ -28,6 +28,14 @@ This port was done with the help of Gemini. (But that doesn't mean it's bad.)
   - [x] RSIH map compatibility
 
   - [ ] EXSII map compatibility
+
+## To-do (Optional)
+
+  - [ ] Create a Private Beta Version
+
+  - [ ] Fix the unimportant problems
+
+  - [ ] Create the live chat
   
 ## Credits
 
