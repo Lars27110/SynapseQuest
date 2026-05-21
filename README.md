@@ -1,3 +1,5 @@
+The mod is still in development, but the repository remains public so you can see its progress. 😉
+
 # Synapse-quest
 
 ![Alt text](https://plain-weur-prod-public.komododecks.com/202605/21/CGcNIN7V9vTWHRzRSQtT/image.png)
