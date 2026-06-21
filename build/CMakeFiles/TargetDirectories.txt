@@ -1,0 +1,3 @@
+C:/Users/Axel/Documents/GitHub/Synapse-quest/build/CMakeFiles/SynapseQuest.dir
+C:/Users/Axel/Documents/GitHub/Synapse-quest/build/CMakeFiles/edit_cache.dir
+C:/Users/Axel/Documents/GitHub/Synapse-quest/build/CMakeFiles/rebuild_cache.dir

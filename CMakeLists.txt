@@ -1,75 +1,38 @@
-cmake_minimum_required(VERSION 3.22)
+cmake_minimum_required(VERSION 3.24)
 
-option(QUEST "Build for quest" ON)
+# 1. Définition du nom du projet (récupéré depuis ton qpm.json)
+project(SynapseQuest CXX C)
 
-# Globals
 set(CMAKE_CXX_STANDARD 20)
-set(CMAKE_CXX_STANDARD_REQUIRED 20)
-set(CMAKE_EXPORT_COMPILE_COMMANDS TRUE)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-set(SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/src)
-set(INCLUDE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/include)
+# Options de compilation indispensables pour le NDK Android et le Quest
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fms-extensions -fomit-frame-pointer -ffunction-sections -fdata-sections")
 
-add_compile_options(-frtti -fexceptions -fvisibility=hidden -fPIE -fPIC)
+# 2. Inclusion des scripts de build de QPM / QuestModding
+# C'est ce qui gère automatiquement le NDK, Paper, Lapiz, etc.
+include(cmake/targets/quest.cmake)
 
-# Include. Include order matters!
-include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/utils.cmake)
-include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/qpm.cmake)
-
-if(${CMAKE_BUILD_TYPE} STREQUAL "RELEASE" OR ${CMAKE_BUILD_TYPE} STREQUAL "RelWithDebInfo" OR ${CMAKE_BUILD_TYPE} STREQUAL "MinSizeRel")
-        # Better optimizations
-        add_compile_options(-O3)
-
-        # LTO
-        set(CMAKE_INTERPROCEDURAL_OPTIMIZATION TRUE)
-        add_compile_options(-flto)
-endif()
-
-if(${CMAKE_BUILD_TYPE} STREQUAL "DEBUG" OR ${CMAKE_BUILD_TYPE} STREQUAL "RelWithDebInfo")
-        add_compile_options(-g)
-endif()
-
-# Targets
-if(QUEST)
-        include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/targets/quest.cmake)
-endif()
-
-# Post build
-include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/strip.cmake)
-
-# stop symbols leaking
-# TODO: Fix
-# add_link_options(-Wl, --exclude-libs, ALL)
-project( false
-        VERSION ${PACKAGE_VERSION})
-
-add_compile_definitions(MOD_ID="${CMAKE_PROJECT_NAME}")
-add_compile_definitions(VERSION="${CMAKE_PROJECT_VERSION}")
-
-# Set COMPILE_ID for qpm purposes
-set(COMPILE_ID ${CMAKE_PROJECT_NAME})
-
-# recursively get all src files
-RECURSE_FILES(cpp_file_list ${SOURCE_DIR}/*.cpp)
-RECURSE_FILES(c_file_list ${SOURCE_DIR}/*.c)
-
-add_library(
-        ${CMAKE_PROJECT_NAME}
-        SHARED
-        ${cpp_file_list}
-        ${c_file_list}
+# 3. Liste de TOUS tes fichiers de code (.cpp)
+# C'est ici qu'on déclare main, ton vrai client, et ton client de TEST local.
+set(RESRC
+    src/main.cpp
+    src/SynapseClient.cpp
+    src/LocalTestClient.cpp # <-- Ton fichier de test local est bien là !
 )
 
-# for inline hook
-target_link_libraries(${CMAKE_PROJECT_NAME} PRIVATE -llog)
+# 4. Création du mod (le fichier .so final)
+add_library(${COMPILE_ID} SHARED ${RESRC})
 
-target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE ${INCLUDE_DIR})
-target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE ${SHARED_DIR})
+# 5. Inclusion des dossiers contenant tes headers (.hpp)
+target_include_directories(${COMPILE_ID} PRIVATE 
+    include
+    src
+)
 
-# beatsaber hook inline hook
+# 6. Liaison avec les dépendances (Paper, Lapiz, BS-Hook, etc.)
+target_link_libraries(${COMPILE_ID} PRIVATE
+    ${LINK_LIBRARIES}
+)
 
-RECURSE_FILES(src_inline_hook_beatsaber_hook_local_extra_c ${EXTERN_DIR}/includes/beatsaber-hook/shared/inline-hook/*.c)
-RECURSE_FILES(src_inline_hook_beatsaber_hook_local_extra_cpp ${EXTERN_DIR}/includes/beatsaber-hook/shared/inline-hook/*.cpp)
-
-target_sources(${COMPILE_ID} PRIVATE ${src_inline_hook_beatsaber_hook_local_extra_c})
-target_sources(${COMPILE_ID} PRIVATE ${src_inline_hook_beatsaber_hook_local_extra_cpp})
+# <-- Plus rien ici ! La ligne problématique est supprimée.
