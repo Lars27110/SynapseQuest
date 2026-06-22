@@ -1,5 +1,3 @@
-The mod is still in development, but the repository remains public so you can see its progress. 😉
-
 # Synapse-quest
 
 ![Alt text](https://plain-weur-prod-public.komododecks.com/202605/21/CGcNIN7V9vTWHRzRSQtT/image.png)
@@ -19,7 +17,7 @@ This port was done with the help of Gemini. (But that doesn't mean it's bad.)
         
   - [ ] Promotional Image
         
-  - [ ] Menu Logo
+  - [ ] Menu Logo/Banner
 
   - [ ] Event lobby
         
