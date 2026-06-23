@@ -14,25 +14,21 @@ set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fms-extensions -fomit-frame-pointer -ff
 include(cmake/targets/quest.cmake)
 
 # 3. Liste de TOUS tes fichiers de code (.cpp)
-# C'est ici qu'on déclare main, ton vrai client, et ton client de TEST local.
 set(RESRC
     src/main.cpp
     src/SynapseClient.cpp
-    src/LocalTestClient.cpp # <-- Ton fichier de test local est bien là !
+    src/LocalTestClient.cpp
 )
 
 # 4. Création du mod (le fichier .so final)
 add_library(${COMPILE_ID} SHARED ${RESRC})
 
 # 5. Inclusion des dossiers contenant tes headers (.hpp)
-target_include_directories(${COMPILE_ID} PRIVATE 
-    include
-    src
-)
+# Chaque instruction est isolée sur sa propre ligne et correctement fermée
+target_include_directories(${COMPILE_ID} PRIVATE include src)
+target_include_directories(${COMPILE_ID} SYSTEM PRIVATE ${EXTERN_DIR}/includes/paper2_scotland2/shared)
+target_include_directories(${COMPILE_ID} SYSTEM PRIVATE ${EXTERN_DIR}/includes/fmt/fmt/include)
+target_include_directories(${COMPILE_ID} SYSTEM PRIVATE ${EXTERN_DIR}/includes/fmt)
 
 # 6. Liaison avec les dépendances (Paper, Lapiz, BS-Hook, etc.)
-target_link_libraries(${COMPILE_ID} PRIVATE
-    ${LINK_LIBRARIES}
-)
-
-# <-- Plus rien ici ! La ligne problématique est supprimée.
+target_link_libraries(${COMPILE_ID} PRIVATE ${LINK_LIBRARIES})

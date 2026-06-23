@@ -3,8 +3,8 @@
     "id": "SynapseQuest",
     "name": "SynapseQuest",
     "version": "0.1.0",
-    "author": "Axel",
-    "description": "Portage de Synapse pour Meta Quest",
+    "author": "Lars27110",
+    "description": "Do you like Vivify? Yes? Me too!",
     "additionalData": {
       "overrideSoName": "libSynapseQuest.so",
       "beatSaberVersion": "1.40.8"

@@ -2,7 +2,7 @@
 #include "lapiz/shared/zenject/Zenjector.hpp"
 
 void RegisterUI(Lapiz::Zenject::Zenjector* zenjector) {
-    // Emplacement pour tes futurs menus BSML / Custom Types
+    // Injecte tes interfaces ici plus tard
 }
 
 extern "C" void load() {

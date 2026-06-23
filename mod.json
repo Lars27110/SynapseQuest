@@ -4,11 +4,11 @@
   "name": "SynapseQuest",
   "id": "SynapseQuest",
   "modloader": "Scotland2",
-  "author": "y",
+  "author": "Lars27110",
   "version": "0.1.0",
   "packageId": "com.beatgames.beatsaber",
-  "packageVersion": "1.35.0_8016709773",
-  "description": "c",
+  "packageVersion": "1.40.8_7379",
+  "description": "Do you like Vivify? Yes? Me too!",
   "dependencies": [
     {
       "version": "*",
@@ -24,6 +24,11 @@
       "version": "*",
       "id": "paper2_scotland2",
       "downloadIfMissing": "https://github.com/Fernthedev/paperlog/releases/download/v4.7.0/paper2_scotland2.qmod"
+    },
+    {
+      "version": "*",
+      "id": "lapiz",
+      "downloadIfMissing": "https://github.com/raineaeternal/Lapiz/releases/download/v0.3.1/Lapiz.qmod"
     }
   ],
   "modFiles": [
