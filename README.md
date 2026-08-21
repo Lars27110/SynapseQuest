@@ -7,34 +7,6 @@ The porting everyone was asking for is right here in front of you.
 
 Synapse is a live event organization mod that allows for the connection and participation of live events.
 
-This port was done with the help of Gemini. (But that doesn't mean it's bad.)
-
-### To-do (Priority)
-
-  - [ ] Loading assets in the main menu
-        
-  - [ ] Loading events
-        
-  - [ ] Promotional Image
-        
-  - [ ] Menu Logo/Banner
-
-  - [ ] Event lobby
-        
-  - [ ] .so and .qmod compilation error
-
-  - [x] RSIH map compatibility
-
-  - [ ] EXSII map compatibility
-
-## To-do (Optional)
-
-  - [ ] Create a Private Beta Version
-
-  - [ ] Fix the unimportant problems
-
-  - [ ] Create the live chat
-  
 ## Credits
 
 * [Aeroluna](https://github.com/Aeroluna) for the original PC Mod
