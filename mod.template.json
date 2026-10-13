@@ -1,16 +1,18 @@
 {
-  "$schema": "https://raw.githubusercontent.com/Lauriethefish/QuestPatcher.QMod/main/QuestPatcher.QMod/Resources/qmod.schema.json",
+  "$schema": "https://raw.githubusercontent.com/QuestPackageManager/QPM.Package/refs/heads/main/qpm.mod.schema.json",
   "_QPVersion": "0.1.1",
-  "name": "${mod_name}",
-  "id": "${mod_id}",
-  "author": "y",
-  "version": "0.1.0",
+  "name": "Synapse",
+  "id": "synapse",
+  "modloader": "Scotland2",
+  "author": "Lars27110",
+  "version": "${version}",
   "packageId": "com.beatgames.beatsaber",
-  "packageVersion": "1.35.0_8016709773",
-  "description": "c",
+  "packageVersion": "1.40.8_7379",
+  "description": "An unofficial port of Synapse",
   "dependencies": [],
-  "modFiles": ["${binary}"],
-
+  "modFiles": [],
+  "lateModFiles": ["${binary}"],
   "libraryFiles": [],
-  "fileCopies": []
+  "fileCopies": [],
+  "copyExtensions": []
 }

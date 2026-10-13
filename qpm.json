@@ -1,38 +1,45 @@
 {
-  "info": {
-    "id": "SynapseQuest",
-    "name": "SynapseQuest",
-    "version": "0.1.0",
-    "author": "Lars27110",
-    "description": "Do you like Vivify? Yes? Me too!",
-    "additionalData": {
-      "overrideSoName": "libSynapseQuest.so",
-      "beatSaberVersion": "1.40.8"
-    }
-  },
+  "version": "0.1.0",
   "sharedDir": "shared",
   "dependenciesDir": "extern",
-  "dependencies": [
-    {
-      "id": "beatsaber-hook",
-      "versionRange": "*",
-      "additionalData": {}
-    },
-    {
-      "id": "custom-types",
-      "versionRange": "*",
-      "additionalData": {}
-    },
-    {
-      "id": "paper2_scotland2",
-      "versionRange": "*",
-      "additionalData": {}
-    },
-    {
-      "id": "lapiz",
-      "versionRange": "*",
-      "additionalData": {}
+  "info": {
+    "name": "Synapse",
+    "id": "synapse",
+    "version": "1.0.0",
+    "url": null,
+    "additionalData": {
+      "overrideSoName": "libsynapse.so"
     }
-  ],
-  "additionalData": {}
+  },
+  "workspace": {
+    "scripts": {
+      "build": [
+        "cmake -G \"Ninja\" -DCMAKE_BUILD_TYPE=\"RelWithDebInfo\" -B build",
+        "cmake --build ./build"
+      ],
+      "clean": [
+        "cmake -E rm -rf build"
+      ],
+      "qmod": [
+        "qpm s build",
+        "qpm qmod manifest",
+        "qpm qmod zip Synapse"
+      ]
+    },
+    "ndk": "^27.3.13750724",
+    "qmodIncludeDirs": [
+      "./build",
+      "./extern/libs"
+    ],
+    "qmodIncludeFiles": [],
+    "qmodOutput": "Synapse.qmod"
+  },
+  "dependencies": [
+    { "id": "beatsaber-hook", "versionRange": "^6.4.2", "additionalData": {} },
+    { "id": "bs-cordl", "versionRange": "4008.*", "additionalData": {} },
+    { "id": "custom-types", "versionRange": "^0.18.3", "additionalData": {} },
+    { "id": "bsml", "versionRange": "^0.4.55", "additionalData": {} },
+    { "id": "paper2_scotland2", "versionRange": "^4.6.4", "additionalData": {} },
+    { "id": "scotland2", "versionRange": "^0.1.6", "additionalData": { "includeQmod": false } }
+  ]
 }
