@@ -11,7 +11,9 @@
   "description": "An unofficial port of Synapse",
   "dependencies": [],
   "modFiles": [],
-  "lateModFiles": ["${binary}"],
+  "lateModFiles": [
+    "${binary}"
+  ],
   "libraryFiles": [],
   "fileCopies": [],
   "copyExtensions": []

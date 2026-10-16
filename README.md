@@ -1,43 +1,35 @@
-## It took me several months to achieve this result. Sorry if there are still bugs. 
+# Synapse (Quest) 1.0.0 - unofficial port of Synapse
+Beat Saber 1.40.8 (`1.40.8_7379`), Scotland2 modloader. Creator: Lars27110.
 
-# Synapse Mod for Meta Quest
+## Build
+```
+qpm restore
+qpm s qmod          # -> Synapse.qmod  (the .so is build/libsynapse.so)
+```
+If `qpm s qmod` does not produce the qmod, zip `mod.json` + `build/libsynapse.so` (a .qmod is a plain zip).
+Versions in `qpm.json` come from recent 1.40.8 mods; `scotland2` and `songcore` ranges are unverified: adjust if `qpm restore` complains.
 
-![Alt text](https://plain-weur-prod-public.komododecks.com/202605/21/CGcNIN7V9vTWHRzRSQtT/image.png)
-### Synapse port on quest
+## Layout
+| File | Role |
+|---|---|
+| `include/protocol.hpp`, `net.hpp`, `util.hpp`, `profanity.hpp` + `src/util.cpp`, `profanity.cpp`, `profanity_words.inc` | portable code (no game types) |
+| `src/config.cpp`, `models.cpp`, `manager.cpp` | config, server models, connection/state |
+| `src/downloader.cpp`, `level.cpp`, `mods.cpp`, `hooks.cpp` | maps, gameplay, required mods, patches |
+| `src/ui.cpp`, `src/http.cpp`, `src/main.cpp` | UI, HTTP, entry points |
 
-All the Synapse mod code has been completely rewritten to work on Quest.
-And you know what? It works!
-The best mod works on Quest!
+## Testing status
+Verified on a PC against reference tools: wire protocol vs a fake Synapse server, MD5 vs `md5sum`, AES-128/256-CBC vs `openssl`,
+ZIP extraction (stored/deflate, zip-slip rejection) vs Python `zipfile`, profanity filter, ISO dates.
+NOT compiled against the real game headers: everything that touches il2cpp / BSML / SongCore. Expect a few signature fixes.
+Points flagged `[VERIFY]` in the source: SongCore `API::Loading::LoadPath`, `StartStandardLevel` arguments (incl. last
+`RecordingToolManager.SetupData` arg), `BeatmapKey` constructor, `LevelCompletionResults` field names, `FlowCoordinator`/`PauseMenuManager`
+private field names (cordl uses the `____name` form), `PauseController::HandlePauseMenuManagerDidPressMenuButton`.
 
-# How the mod works?
-
-The mod connects to the server, downloads the lobby elements, and temporarily downloads the event maps from the beginning until its end.
-
-
-# Is this an official port? 
-
-No, it's an unofficial port.
-I have no connection whatsoever with Aeroluna or TotalBS
-
-
-# Did you use AI?
-
-I'm going to be 100% honest.
-Yes, I used a lot of AI for this mod.
-This is my first mod, so... please understand me.
-I will try to use less AI in the future.
-
-# How long did it take you?!
-
-Six months of hard work, and several outbursts of anger because it wasn't working. 😂
-
-# Can we fork your project?
-
-If it makes you happy, go ahead. But don't forget that it took me some time, so... fork it but don't steal it.
-
-## Credits
-
-* [Aeroluna](https://github.com/Aeroluna) for the original PC Mod
-* [zoller27osu](https://github.com/zoller27osu), [Sc2ad](https://github.com/Sc2ad) and [jakibaki](https://github.com/jakibaki) - [beatsaber-hook](https://github.com/sc2ad/beatsaber-hook)
-* [raftario](https://github.com/raftario)
-* [Lauriethefish](https://github.com/Lauriethefish), [danrouse](https://github.com/danrouse) and [Bobby Shmurner](https://github.com/BobbyShmurner) for [this template](https://github.com/Lauriethefish/quest-mod-template)
+## Differences from the PC mod
+- Identity: a random numeric id is generated into `Configs/Synapse.json` (edit `UserId`/`UserName`). The server does not verify Oculus accounts.
+  Platform is declared as OculusRift because the stock server rejects OculusQuest.
+- Not ported: custom lobby/takeover asset bundles (Windows bundles cannot load on Quest), countdown audio, fake-pause during levels
+  (pause really pauses), the left GameplaySetup panel (your current game settings are used), custom platforms.
+- Required mods are downloaded as `.qmod` into `/sdcard/ModData/com.beatgames.beatsaber/Mods/Synapse/RequiredMods` and must be installed
+  with your mod manager. "Installed" detection is a filename heuristic on the Scotland2 folders.
+- Data: `/sdcard/ModData/com.beatgames.beatsaber/Configs/Synapse.json`; maps cache in `.../Mods/Synapse/Levels` (cleared at launch).
