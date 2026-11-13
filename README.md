@@ -37,4 +37,4 @@ private field names (cordl uses the `____name` form), `PauseController::HandlePa
 ## Important information
 -This mod was made with the help of ClaudeAI.
 
--They may still have bugs; please report them to me in the Issues section. I could certainly correct them in a future version.
+-They may still have bugs, please report them to me in the Issues section. I could certainly correct them in a future version.
