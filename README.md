@@ -33,3 +33,8 @@ private field names (cordl uses the `____name` form), `PauseController::HandlePa
 - Required mods are downloaded as `.qmod` into `/sdcard/ModData/com.beatgames.beatsaber/Mods/Synapse/RequiredMods` and must be installed
   with your mod manager. "Installed" detection is a filename heuristic on the Scotland2 folders.
 - Data: `/sdcard/ModData/com.beatgames.beatsaber/Configs/Synapse.json`; maps cache in `.../Mods/Synapse/Levels` (cleared at launch).
+
+## Important information
+-This mod was made with the help of ClaudeAI.
+
+-They may still have bugs; please report them to me in the Issues section. I could certainly correct them in a future version.
