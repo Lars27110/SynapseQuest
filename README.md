@@ -1,40 +1,157 @@
-# Synapse (Quest) 1.0.0 - unofficial port of Synapse
-Beat Saber 1.40.8 (`1.40.8_7379`), Scotland2 modloader. Creator: Lars27110.
+# ⚡ Synapse (Quest) 1.0.0
 
-## Build
-```
+Unofficial port of Synapse for Beat Saber Quest
+
+![Version](https://img.shields.io/badge/version-1.0.0-blueviolet?style=for-the-badge)
+
+![Beat Saber](https://img.shields.io/badge/Beat_Saber-1.40.8-blue?style=for-the-badge)
+
+![Platform](https://img.shields.io/badge/platform-Meta_Quest-black?style=for-the-badge)
+
+![Modloader](https://img.shields.io/badge/modloader-Scotland2-orange?style=for-the-badge)
+
+*An unofficial Quest port of Synapse.*
+
+### Creator: Lars27110
+
+---
+
+### 📋 Project Information
+
+Property| Value
+Project| Synapse (Quest)
+Version| 1.0.0
+Beat Saber| "1.40.8" ("1.40.8_7379")
+Modloader| Scotland2
+Creator| Lars27110
+
+---
+
+### 🔨 Build
+
+Run the following commands:
+
 qpm restore
-qpm s qmod          # -> Synapse.qmod  (the .so is build/libsynapse.so)
-```
-If `qpm s qmod` does not produce the qmod, zip `mod.json` + `build/libsynapse.so` (a .qmod is a plain zip).
-Versions in `qpm.json` come from recent 1.40.8 mods; `scotland2` and `songcore` ranges are unverified: adjust if `qpm restore` complains.
+qpm s qmod
 
-## Layout
-| File | Role |
-|---|---|
-| `include/protocol.hpp`, `net.hpp`, `util.hpp`, `profanity.hpp` + `src/util.cpp`, `profanity.cpp`, `profanity_words.inc` | portable code (no game types) |
-| `src/config.cpp`, `models.cpp`, `manager.cpp` | config, server models, connection/state |
-| `src/downloader.cpp`, `level.cpp`, `mods.cpp`, `hooks.cpp` | maps, gameplay, required mods, patches |
-| `src/ui.cpp`, `src/http.cpp`, `src/main.cpp` | UI, HTTP, entry points |
+Expected output:
 
-## Testing status
-Verified on a PC against reference tools: wire protocol vs a fake Synapse server, MD5 vs `md5sum`, AES-128/256-CBC vs `openssl`,
-ZIP extraction (stored/deflate, zip-slip rejection) vs Python `zipfile`, profanity filter, ISO dates.
-NOT compiled against the real game headers: everything that touches il2cpp / BSML / SongCore. Expect a few signature fixes.
-Points flagged `[VERIFY]` in the source: SongCore `API::Loading::LoadPath`, `StartStandardLevel` arguments (incl. last
-`RecordingToolManager.SetupData` arg), `BeatmapKey` constructor, `LevelCompletionResults` field names, `FlowCoordinator`/`PauseMenuManager`
-private field names (cordl uses the `____name` form), `PauseController::HandlePauseMenuManagerDidPressMenuButton`.
+- "Synapse.qmod"
+- "build/libsynapse.so"
 
-## Differences from the PC mod
-- Identity: a random numeric id is generated into `Configs/Synapse.json` (edit `UserId`/`UserName`). The server does not verify Oculus accounts.
-  Platform is declared as OculusRift because the stock server rejects OculusQuest.
-- Not ported: custom lobby/takeover asset bundles (Windows bundles cannot load on Quest), countdown audio, fake-pause during levels
-  (pause really pauses), the left GameplaySetup panel (your current game settings are used), custom platforms.
-- Required mods are downloaded as `.qmod` into `/sdcard/ModData/com.beatgames.beatsaber/Mods/Synapse/RequiredMods` and must be installed
-  with your mod manager. "Installed" detection is a filename heuristic on the Scotland2 folders.
-- Data: `/sdcard/ModData/com.beatgames.beatsaber/Configs/Synapse.json`; maps cache in `.../Mods/Synapse/Levels` (cleared at launch).
+Manual QMOD Packaging
 
-## Important information
--This mod was made with the help of ClaudeAI.
+If "qpm s qmod" does not produce the QMOD file, manually create a ZIP archive containing:
 
--They may still have bugs, please report them to me in the Issues section. I could certainly correct them in a future version.
+- "mod.json"
+- "build/libsynapse.so"
+
+A ".qmod" file is simply a ZIP archive.
+
+«Note: Versions in "qpm.json" come from recent Beat Saber 1.40.8 mods. The "scotland2" and "songcore" version ranges are unverified. Adjust them if "qpm restore" reports compatibility issues.»
+
+---
+
+### 📂 Project Structure
+
+Files| Description
+"include/protocol.hpp", "net.hpp", "util.hpp", "profanity.hpp"| Portable code (no game types)
+"src/util.cpp", "profanity.cpp", "profanity_words.inc"| Portable utilities and profanity filtering
+"src/config.cpp", "models.cpp", "manager.cpp"| Configuration, server models, connection and state
+"src/downloader.cpp", "level.cpp", "mods.cpp", "hooks.cpp"| Maps, gameplay, required mods and patches
+"src/ui.cpp", "src/http.cpp", "src/main.cpp"| UI, HTTP and entry points
+
+---
+
+### 🧪 Testing Status
+
+*✅ Verified*
+
+Tested on PC against reference tools:
+
+- Wire protocol against a fake Synapse server
+- MD5 against "md5sum"
+- AES-128/256-CBC against "openssl"
+- ZIP extraction (stored/deflate)
+- ZIP-slip rejection
+- Profanity filter
+- ISO dates
+
+*⚠️ Not Yet Verified*
+
+The project has not been compiled against the real game headers.
+
+Everything involving IL2CPP, BSML and SongCore may require signature fixes.
+
+The following points are flagged with "[VERIFY]" in the source code:
+
+- SongCore "API::Loading::LoadPath"
+- "StartStandardLevel" arguments (including the last "RecordingToolManager.SetupData" argument)
+- "BeatmapKey" constructor
+- "LevelCompletionResults" field names
+- "FlowCoordinator" / "PauseMenuManager" private field names ("____name" format used by cordl)
+- "PauseController::HandlePauseMenuManagerDidPressMenuButton"
+
+---
+
+## 🔄 Differences from the PC Mod
+
+### 🆔 Identity
+
+- A random numeric ID is generated in "Configs/Synapse.json".
+- Edit "UserId" / "UserName" to customize your identity.
+- The server does not verify Oculus accounts.
+- The platform is declared as "OculusRift" because the stock server rejects "OculusQuest".
+
+### 🚫 Not Ported
+
+The following PC features are not available in this Quest port:
+
+- Custom lobby/takeover asset bundles (Windows bundles cannot load on Quest).
+- Countdown audio.
+- Fake-pause during levels (pause really pauses).
+- Left GameplaySetup panel (your current game settings are used).
+- Custom platforms.
+
+### 📦 Required Mods
+
+Required mods are downloaded as ".qmod" files into:
+
+/sdcard/ModData/com.beatgames.beatsaber/Mods/Synapse/RequiredMods
+
+They must be installed using your mod manager.
+
+Installed detection: Uses a filename heuristic on the Scotland2 folders.
+
+### 💾 Data & Storage
+
+Configuration file:
+
+/sdcard/ModData/com.beatgames.beatsaber/Configs/Synapse.json
+
+Maps cache:
+
+.../Mods/Synapse/Levels
+
+«The maps cache is cleared at launch.»
+
+---
+
+## ⚠️ Important Information
+
+- This mod was made with the help of ClaudeAI.
+- Bugs may still be present.
+- Please report any issues in the repository's Issues section.
+- Reported bugs may be corrected in a future version.
+
+---
+
+💜 Credits
+
+Creator: Lars27110
+
+AI assistance: ClaudeAI
+
+---
+
+Synapse (Quest) 1.0.0 — Unofficial Beat Saber Quest port.
