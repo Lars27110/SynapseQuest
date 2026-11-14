@@ -18,48 +18,60 @@ Unofficial port of Synapse for Beat Saber Quest
 
 ### 📋 Project Information
 
-Property| Value
-Project| Synapse (Quest)
-Version| 1.0.0
-Beat Saber| "1.40.8" ("1.40.8_7379")
-Modloader| Scotland2
-Creator| Lars27110
+*Property | Value*
+
+*Project | Synapse (Quest)*
+
+*Version | 1.0.0*
+
+*Beat Saber | "1.40.8" ("1.40.8_7379")*
+
+*Modloader | Scotland2*
+
+*Creator | Lars27110*
 
 ---
 
-### 🔨 Build
+## 🔨 Build
 
-Run the following commands:
+| Command / File | Description |
+|---|---|
+| `qpm restore` | Restores project dependencies |
+| `qpm s qmod` | Builds the QMOD package |
+| `Synapse.qmod` | Generated QMOD file |
+| `build/libsynapse.so` | Compiled shared library |
 
-qpm restore
-qpm s qmod
+### Manual QMOD Packaging
 
-Expected output:
+If `qpm s qmod` does not produce the QMOD file, manually create a ZIP archive containing:
 
-- "Synapse.qmod"
-- "build/libsynapse.so"
+| File | Role |
+|---|---|
+| `mod.json` | Mod metadata |
+| `build/libsynapse.so` | Compiled library |
 
-Manual QMOD Packaging
+A `.qmod` file is a plain ZIP archive.
 
-If "qpm s qmod" does not produce the QMOD file, manually create a ZIP archive containing:
+### Dependencies
 
-- "mod.json"
-- "build/libsynapse.so"
+| Dependency | Status |
+|---|---|
+| `scotland2` | Version range unverified |
+| `songcore` | Version range unverified |
 
-A ".qmod" file is simply a ZIP archive.
-
-«Note: Versions in "qpm.json" come from recent Beat Saber 1.40.8 mods. The "scotland2" and "songcore" version ranges are unverified. Adjust them if "qpm restore" reports compatibility issues.»
+Versions in `qpm.json` come from recent Beat Saber 1.40.8 mods. Adjust them if `qpm restore` reports compatibility issues.
 
 ---
 
 ### 📂 Project Structure
 
-Files| Description
-"include/protocol.hpp", "net.hpp", "util.hpp", "profanity.hpp"| Portable code (no game types)
-"src/util.cpp", "profanity.cpp", "profanity_words.inc"| Portable utilities and profanity filtering
-"src/config.cpp", "models.cpp", "manager.cpp"| Configuration, server models, connection and state
-"src/downloader.cpp", "level.cpp", "mods.cpp", "hooks.cpp"| Maps, gameplay, required mods and patches
-"src/ui.cpp", "src/http.cpp", "src/main.cpp"| UI, HTTP and entry points
+
+| File | Role |
+|---|---|
+| `include/protocol.hpp`, `net.hpp`, `util.hpp`, `profanity.hpp` + `src/util.cpp`, `profanity.cpp`, `profanity_words.inc` | portable code (no game types) |
+| `src/config.cpp`, `models.cpp`, `manager.cpp` | config, server models, connection/state |
+| `src/downloader.cpp`, `level.cpp`, `mods.cpp`, `hooks.cpp` | maps, gameplay, required mods, patches |
+| `src/ui.cpp`, `src/http.cpp`, `src/main.cpp` | UI, HTTP, entry points |
 
 ---
 
@@ -69,7 +81,7 @@ Files| Description
 
 Tested on PC against reference tools:
 
-- Wire protocol against a fake Synapse server
+- Wire protocol against a fake 2Synapse server
 - MD5 against "md5sum"
 - AES-128/256-CBC against "openssl"
 - ZIP extraction (stored/deflate)
