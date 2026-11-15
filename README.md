@@ -158,7 +158,11 @@ Maps cache:
 
 ---
 
-💜 Credits
+## 💖 Credits
+
+PC Mod Creator: Aeroluna
+
+Quest Mod Template: Laurithefish
 
 Creator: Lars27110
 
