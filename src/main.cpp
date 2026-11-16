@@ -23,20 +23,23 @@
 #include "ui.hpp"
 #include "util.hpp"
 
+#define SYN_EXPORT extern "C" __attribute__((visibility("default")))
+
 static modloader::ModInfo modInfo{MOD_ID, VERSION, 0};
 
 void InstallSynapseHooks();   // hooks.cpp
 
-MOD_EXTERN_FUNC void setup(CModInfo* info) noexcept {
+SYN_EXPORT void setup(CModInfo* info) noexcept {
     *info = modInfo.to_c();
     Paper::Logger::RegisterFileContextId(MOD_ID);
 }
 
-MOD_EXTERN_FUNC void late_load() noexcept {
+SYN_EXPORT void late_load() noexcept {
     il2cpp_functions::Init();
     custom_types::Register::AutoRegister();
     syn::LoadConfig();
     syn::util::PurgeDirectory(std::string(syn::kRoot) + "/Levels");   // maps are re-downloaded per session
+    syn::util::RemoveAll("/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels/Synapse");  // extracted maps
     InstallSynapseHooks();
     syn::ui::Register();
     __android_log_print(ANDROID_LOG_INFO, "Synapse", "Synapse %s loaded", VERSION);

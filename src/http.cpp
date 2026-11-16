@@ -19,6 +19,7 @@ void RunOnMainAfter(float s, std::function<void()> fn) { BSML::MainThreadSchedul
 namespace {
 struct State {
     SafePtr<UnityWebRequest> req;
+    SafePtr<UnityEngine::Networking::UnityWebRequestAsyncOperation> op;
     bool finished = false, aborted = false;
 };
 
@@ -36,7 +37,7 @@ void Poll(std::shared_ptr<State> st, std::function<void(float)> progress,
     if (st->aborted) { st->finished = true; return; }  // caller discarded the job: no callback
     UnityWebRequest* r = st->req.ptr();
     if (!r->get_isDone()) {
-        if (progress) progress(r->get_downloadProgress());
+        if (progress) progress((st->op ? st->op->get_progress() : 0.f));
         RunOnMainAfter(0.1f, [=] { Poll(st, progress, done); });
         return;
     }
@@ -60,7 +61,7 @@ std::shared_ptr<Job> GetBytes(const std::string& url, std::function<void(float)>
         if (st->aborted) return;
         try {
             st->req.emplace(UnityWebRequest::Get(StringW(url)));
-            st->req->SendWebRequest();
+            st->op.emplace(st->req->SendWebRequest());
         } catch (...) { st->finished = true; done(false, "failed to create request", {}); return; }
         Poll(st, progress, done);
     });

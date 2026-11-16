@@ -38,7 +38,7 @@
 // =====================================================================================
 //  Custom Unity types
 // =====================================================================================
-DECLARE_CLASS_CODEGEN(Synapse, ScreenVC, HMUI::ViewController,
+DECLARE_CLASS_CODEGEN(Synapse, ScreenVC, HMUI::ViewController) {
     DECLARE_INSTANCE_FIELD(int, specId);
     DECLARE_INSTANCE_FIELD(bool, active);
     DECLARE_INSTANCE_FIELD(TMPro::TextMeshProUGUI*, t0);
@@ -48,13 +48,13 @@ DECLARE_CLASS_CODEGEN(Synapse, ScreenVC, HMUI::ViewController,
     DECLARE_OVERRIDE_METHOD_MATCH(void, DidActivate, &HMUI::ViewController::DidActivate, bool firstActivation, bool addedToHierarchy, bool screenSystemEnabling);
     DECLARE_OVERRIDE_METHOD_MATCH(void, DidDeactivate, &HMUI::ViewController::DidDeactivate, bool removedFromHierarchy, bool screenSystemDisabling);
     DECLARE_INSTANCE_METHOD(void, DoRefresh);
-)
+};
 
-DECLARE_CLASS_CODEGEN(Synapse, EventFlowCoordinator, HMUI::FlowCoordinator,
+DECLARE_CLASS_CODEGEN(Synapse, EventFlowCoordinator, HMUI::FlowCoordinator) {
     DECLARE_OVERRIDE_METHOD_MATCH(void, DidActivate, &HMUI::FlowCoordinator::DidActivate, bool firstActivation, bool addedToHierarchy, bool screenSystemEnabling);
     DECLARE_OVERRIDE_METHOD_MATCH(void, DidDeactivate, &HMUI::FlowCoordinator::DidDeactivate, bool removedFromHierarchy, bool screenSystemDisabling);
     DECLARE_OVERRIDE_METHOD_MATCH(void, BackButtonWasPressed, &HMUI::FlowCoordinator::BackButtonWasPressed, HMUI::ViewController* topViewController);
-)
+};
 
 DEFINE_TYPE(Synapse, ScreenVC);
 DEFINE_TYPE(Synapse, EventFlowCoordinator);

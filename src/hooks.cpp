@@ -1,5 +1,10 @@
 // Gameplay hooks (port of the Harmony patches): pause menu hijack and the custom "noEnergy" modifier.
 // All hooks are no-ops unless a Synapse level is running.
+// The hooking engine symbol is provided at runtime by the modloader (Scotland2) stack, but the stub
+// libraries restored by qpm do not export it at link time. Mark it weak so the linker accepts the
+// reference and the dynamic linker binds it when the mod is loaded in the game.
+#pragma weak A64HookFunction
+
 #include "beatsaber-hook/shared/utils/hooking.hpp"
 #include "GlobalNamespace/GameEnergyCounter.hpp"
 #include "GlobalNamespace/PauseMenuManager.hpp"
@@ -39,15 +44,15 @@ MAKE_HOOK_MATCH(PauseMenuManager_Start, &PauseMenuManager::Start, void, PauseMen
     if (Active() && self->____restartButton) self->____restartButton->get_gameObject()->SetActive(false);   // [VERIFY] field
 }
 
-// "noEnergy" ruleset modifier: energy keeps tracking but the level can never fail.
-MAKE_HOOK_MATCH(GameEnergyCounter_get_noFail, &GameEnergyCounter::get_noFail, bool, GameEnergyCounter* self) {
-    if (Active() && syn::LevelStarter::I().noEnergyNextMap) return true;
-    return GameEnergyCounter_get_noFail(self);
+// "noEnergy" ruleset modifier: energy can never decrease (get_noFail is too small to hook, so we hook the energy change).
+MAKE_HOOK_MATCH(GameEnergyCounter_ProcessEnergyChange, &GameEnergyCounter::ProcessEnergyChange, void, GameEnergyCounter* self, float energyChange) {
+    if (Active() && syn::LevelStarter::I().noEnergyNextMap && energyChange < 0.f) return;
+    GameEnergyCounter_ProcessEnergyChange(self, energyChange);
 }
 
 void InstallSynapseHooks() {
     INSTALL_HOOK(HookLogger, PauseMenuManager_MenuButtonPressed);
     INSTALL_HOOK(HookLogger, PauseMenuManager_RestartButtonPressed);
     INSTALL_HOOK(HookLogger, PauseMenuManager_Start);
-    INSTALL_HOOK(HookLogger, GameEnergyCounter_get_noFail);
+    INSTALL_HOOK(HookLogger, GameEnergyCounter_ProcessEnergyChange);
 }

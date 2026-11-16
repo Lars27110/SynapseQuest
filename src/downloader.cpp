@@ -1,7 +1,9 @@
 #include "downloader.hpp"
 
 #include <android/log.h>
+#include <chrono>
 #include <filesystem>
+#include <future>
 #include <thread>
 
 #include "beatsaber-hook/shared/utils/il2cpp-utils.hpp"
@@ -10,7 +12,10 @@
 #include "config.hpp"
 #include "http.hpp"
 #include "manager.hpp"
-#include "songcore/shared/SongCore.hpp"   // [VERIFY] SongCore 1.1.24 public header
+#include "songcore/shared/SongCore.hpp"
+#if __has_include("songcore/shared/SongLoader/RuntimeSongLoader.hpp")
+#include "songcore/shared/SongLoader/RuntimeSongLoader.hpp"
+#endif
 #include "util.hpp"
 
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO, "Synapse", __VA_ARGS__)
@@ -32,10 +37,10 @@ std::string Downloader::levelsFolder() const { return std::string(kRoot) + "/Lev
 
 std::string Downloader::Progress() { std::lock_guard<std::mutex> g(mtx_); return progress_; }
 
-std::optional<DownloadedMap> Downloader::Ready() { return ready_; }
+std::shared_ptr<DownloadedMap> Downloader::Ready() { return ready_; }
 
-void Downloader::WhenReady(std::function<void(const DownloadedMap&)> cb) {
-    if (ready_) { cb(*ready_); return; }
+void Downloader::WhenReady(std::function<void(std::shared_ptr<DownloadedMap>)> cb) {
+    if (ready_) { cb(ready_); return; }
     waiters_.push_back(std::move(cb));
 }
 
@@ -67,7 +72,7 @@ void Downloader::Fail(int gen, int index, Map map, int attempt, const std::strin
     SetProgress("ERROR!");
     if (attempt >= 9) { SetProgress("ERROR: " + why); return; }
     // same policy as the PC mod: wait (n+1) seconds and retry
-    http::RunOnMainAfter((float)(attempt + 2), [=] { if (gen == gen_) Attempt(gen, index, map, attempt + 1); });
+    http::RunOnMainAfter((float)(attempt + 2), [=, this] { if (gen == gen_) Attempt(gen, index, map, attempt + 1); });
 }
 
 void Downloader::Attempt(int gen, int index, Map map, int attempt) {
@@ -90,7 +95,7 @@ void Downloader::Attempt(int gen, int index, Map map, int attempt) {
     job_->job = http::GetBytes(
         d.url,
         [this, gen](float p) { if (gen == gen_) SetProgress(std::to_string((int)(p * 95)) + "%"); },
-        [=](bool ok, std::string err, std::vector<uint8_t> data) {
+        [=, this](bool ok, std::string err, std::vector<uint8_t> data) {
             if (gen != gen_) return;
             if (!ok) { Fail(gen, index, map, attempt, err); return; }
             Process(gen, index, map, std::move(data), enc, d);
@@ -101,10 +106,11 @@ void Downloader::Attempt(int gen, int index, Map map, int attempt) {
 void Downloader::Process(int gen, int index, Map map, std::vector<uint8_t> bytes, bool encrypted, const MapDownload& dl) {
     SetProgress("Verifying...");
     std::string base = levelsFolder() + "/" + util::SanitizeFileName(map.name);
-    std::thread([=, bytes = std::move(bytes)]() mutable {
+    const std::string folder = ExtractFolder(map);        // SongCore scans this directory
+    std::thread([=, this, bytes = std::move(bytes)]() mutable {
         auto fail = [&](const std::string& why) {
             util::RemoveAll(base + ".aes"); util::RemoveAll(base + ".zip");
-            http::RunOnMain([=] { Fail(gen, index, map, 0, why); });
+            http::RunOnMain([=, this] { Fail(gen, index, map, 0, why); });
         };
         if (gen != gen_) return;
         std::string md5 = util::Md5Hex(bytes.data(), bytes.size());
@@ -117,69 +123,54 @@ void Downloader::Process(int gen, int index, Map map, std::vector<uint8_t> bytes
             if (!util::HexToBytes(dl.key, key) || !util::AesCbcDecryptWithIv(bytes, key, zip)) { fail("decryption failed"); return; }
         } else zip = std::move(bytes);
 
-        std::string folder = base + "_x";
         util::RemoveAll(folder);
         std::string err = util::UnzipToDirectory(zip.data(), zip.size(), folder, [this, gen](float p) {
             if (gen == gen_) SetProgress(std::to_string(95 + (int)(p * 3)) + "%");
         });
         if (!err.empty()) { fail(err); return; }
-        http::RunOnMain([=] { Finish(gen, index, map, folder); });
+        http::RunOnMain([=, this] { Finish(gen, index, map, folder); });
     }).detach();
 }
 
 // ------------------------------------------------------------------ game integration (main thread)
-namespace {
-// Best-effort lookup of the game's BeatmapLevelsModel by reading it from a live menu object
-// (string based, so it cannot break compilation if a field is renamed).
-Il2CppObject* FindBeatmapLevelsModel() {
-    static const char* holders[] = {"SoloFreePlayFlowCoordinator", "LevelSelectionNavigationController",
-                                    "MainFlowCoordinator", "LevelCollectionNavigationController"};
-    for (auto* name : holders) {
-        auto* klass = il2cpp_utils::GetClassFromName("", name);
-        if (!klass) continue;
-        auto* type = il2cpp_utils::GetSystemType(klass);
-        auto objs = UnityEngine::Resources::FindObjectsOfTypeAll(reinterpret_cast<System::Type*>(type));
-        if (!objs || objs.size() == 0) continue;
-        auto v = il2cpp_utils::GetFieldValue<Il2CppObject*>(reinterpret_cast<Il2CppObject*>(objs[0]), "_beatmapLevelsModel");
-        if (v && v.value()) return v.value();
-    }
-    return nullptr;
+// Where extracted maps live: inside SongCore's custom levels folder, so SongCore finds and registers them.
+std::string Downloader::ExtractFolder(const Map& map) {
+    std::string root;
+    if (auto* loader = SongCore::SongLoader::RuntimeSongLoader::get_instance()) root = loader->get_SongPath().string();
+    if (root.empty()) root = "/sdcard/ModData/com.beatgames.beatsaber/Mods/SongCore/CustomLevels";
+    return root + "/Synapse/" + util::SanitizeFileName(map.name);
 }
-
-// Mirrors the PC mod: make the freshly loaded level resolvable by id in the game's repositories.
-void RegisterInRepositories(GlobalNamespace::BeatmapLevel* level, const std::string& id) {
-    auto* model = FindBeatmapLevelsModel();
-    if (!model) { LOGW("BeatmapLevelsModel not found; relying on SongCore registration"); return; }
-    for (auto* repoField : {"_allLoadedBeatmapLevelsRepository", "_allExistingBeatmapLevelsRepository"}) {
-        auto repo = il2cpp_utils::GetFieldValue<Il2CppObject*>(model, repoField);
-        if (!repo || !repo.value()) continue;
-        auto dict = il2cpp_utils::GetFieldValue<Il2CppObject*>(repo.value(), "_idToBeatmapLevel");
-        if (dict && dict.value()) il2cpp_utils::RunMethod(dict.value(), "set_Item", StringW(id), level);
-        // a level needs a pack id too: borrow the one of the first pack, as the PC mod does
-        auto packs = il2cpp_utils::GetPropertyValue<Il2CppObject*>(repo.value(), "beatmapLevelPacks");
-        auto map = il2cpp_utils::GetFieldValue<Il2CppObject*>(repo.value(), "_beatmapLevelIdToBeatmapLevelPackId");
-        if (packs && packs.value() && map && map.value()) {
-            auto first = il2cpp_utils::RunMethod<Il2CppObject*>(packs.value(), "get_Item", 0);
-            if (first && first.value()) {
-                auto packId = il2cpp_utils::GetPropertyValue<StringW>(first.value(), "packID");
-                if (packId) il2cpp_utils::RunMethod(map.value(), "set_Item", StringW(id), packId.value());
-            }
-        }
-    }
-}
-}  // namespace
 
 void Downloader::Finish(int gen, int index, Map map, const std::string& folder) {
     if (gen != gen_) return;
+    SetProgress("99%");
+    auto* loader = SongCore::SongLoader::RuntimeSongLoader::get_instance();
+    if (!loader) { Fail(gen, index, map, 0, "SongCore is not ready"); return; }
     try {
-        SetProgress("99%");
-        // [VERIFY] SongCore 1.1.24: API::Loading::LoadPath loads one level folder and returns the BeatmapLevel
-        GlobalNamespace::BeatmapLevel* level = SongCore::API::Loading::LoadPath(std::filesystem::path(folder));
-        if (!level) { Fail(gen, index, map, 0, "SongCore failed to load the level"); return; }
-        std::string id = std::string(level->get_levelID());
-        RegisterInRepositories(level, id);
+        auto fut = std::make_shared<std::shared_future<void>>(loader->RefreshSongs(false));
+        WaitForRefresh(gen, index, map, folder, fut, 0);
+    } catch (std::exception& e) { Fail(gen, index, map, 0, e.what()); }
+    catch (...) { Fail(gen, index, map, 0, "unknown error"); }
+}
+
+// Polls SongCore's refresh future from the main thread, then looks the level up by its folder.
+void Downloader::WaitForRefresh(int gen, int index, Map map, std::string folder, std::shared_ptr<std::shared_future<void>> fut, int polls) {
+    if (gen != gen_) return;
+    using namespace std::chrono_literals;
+    bool done = !fut->valid() || fut->wait_for(0ns) == std::future_status::ready;
+    if (!done && polls < 480) {      // up to ~2 minutes
+        http::RunOnMainAfter(0.25f, [=, this] { WaitForRefresh(gen, index, map, folder, fut, polls + 1); });
+        return;
+    }
+    try {
+        auto* loader = SongCore::SongLoader::RuntimeSongLoader::get_instance();
+        GlobalNamespace::BeatmapLevel* level = loader ? loader->GetLevelByPath(std::filesystem::path(folder)) : nullptr;
+        if (!level) { Fail(gen, index, map, 0, "SongCore did not load the level"); return; }
+        std::string id = std::string(level->___levelID);
         LOGI("Successfully downloaded [%s] as [%s]", map.name.c_str(), id.c_str());
-        DownloadedMap dm; dm.index = index; dm.map = map; dm.levelId = id; dm.folder = folder; dm.level = SafePtr<GlobalNamespace::BeatmapLevel>(level);
+        auto dm = std::make_shared<DownloadedMap>();
+        dm->index = index; dm->map = map; dm->levelId = id; dm->folder = folder;
+        dm->level.emplace(level);
         ready_ = dm;
         SetProgress("100%");
         auto ws = std::move(waiters_); waiters_.clear();

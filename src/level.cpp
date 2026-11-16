@@ -6,6 +6,14 @@
 #include "beatsaber-hook/shared/utils/il2cpp-utils.hpp"
 #include "custom-types/shared/delegate.hpp"
 #include "GlobalNamespace/BeatmapCharacteristicCollectionSO.hpp"
+#include "GlobalNamespace/BeatmapCharacteristicSO.hpp"
+#if __has_include("GlobalNamespace/RecordingToolManager_SetupData.hpp")
+#include "GlobalNamespace/RecordingToolManager_SetupData.hpp"
+#endif
+#if __has_include("GlobalNamespace/RecordingToolManager.hpp")
+#include "GlobalNamespace/RecordingToolManager.hpp"
+#endif
+#include "System/Nullable_1.hpp"
 #include "GlobalNamespace/BeatmapDifficulty.hpp"
 #include "GlobalNamespace/BeatmapKey.hpp"
 #include "GlobalNamespace/BeatmapLevel.hpp"
@@ -48,7 +56,7 @@ EnvironmentsListModel* FindEnvironmentsListModel() {
         if (!klass) continue;
         auto objs = UnityEngine::Resources::FindObjectsOfTypeAll(reinterpret_cast<System::Type*>(il2cpp_utils::GetSystemType(klass)));
         if (!objs || objs.size() == 0) continue;
-        auto v = il2cpp_utils::GetFieldValue<EnvironmentsListModel*>(reinterpret_cast<Il2CppObject*>(objs[0]), "_environmentsListModel");
+        auto v = il2cpp_utils::GetFieldValue<EnvironmentsListModel*>(reinterpret_cast<Il2CppObject*>(objs[0].ptr()), "_environmentsListModel");
         if (v && v.value()) return v.value();
     }
     return nullptr;
@@ -107,7 +115,7 @@ void LevelStarter::ManualStart() { started_ = true; TryStart(); }
 void LevelStarter::TryStart() {
     if (inLevel_) return;
     inLevel_ = true;     // reserve so we never start two levels
-    Downloader::I().WhenReady([this](const DownloadedMap& dm) {
+    Downloader::I().WhenReady([this](std::shared_ptr<DownloadedMap> dm) {
         if (!active_) { inLevel_ = false; return; }
         try { StartLevel(dm); }
         catch (std::exception& e) { LOGE("Failed to start level: %s", e.what()); inLevel_ = false; }
@@ -116,7 +124,7 @@ void LevelStarter::TryStart() {
 }
 
 // ------------------------------------------------------------------ start (WARNING: ruleset has lower priority than Heck map settings)
-void LevelStarter::StartLevel(const DownloadedMap& dm) {
+void LevelStarter::StartLevel(std::shared_ptr<DownloadedMap> dm) {
     current_ = dm;
     auto* setup = FindFirst<GameplaySetupViewController>();
     auto* helper = FindFirst<MenuTransitionsHelper>();
@@ -124,10 +132,10 @@ void LevelStarter::StartLevel(const DownloadedMap& dm) {
     auto* envs = FindEnvironmentsListModel();
     if (!setup || !helper || !chars || !envs) { LOGE("Missing game objects (setup=%p helper=%p chars=%p envs=%p)", setup, helper, chars, envs); inLevel_ = false; return; }
 
-    const Ruleset rs = dm.map.hasRuleset ? dm.map.ruleset : Ruleset();
+    const Ruleset rs = dm->map.hasRuleset ? dm->map.ruleset : Ruleset();
     ColorScheme* overrideScheme = (rs.hasAllowOverrideColors && !rs.allowOverrideColors) ? nullptr : setup->get_colorSchemesSettings()->GetOverrideColorScheme();
     PlayerSpecificSettings* pss = setup->get_playerSettings();
-    if (rs.hasAllowLeftHand && !rs.allowLeftHand) { pss = pss->CopyWith(); pss->____leftHanded = false; }
+    if (rs.hasAllowLeftHand && !rs.allowLeftHand) { pss = pss->CopyWith({}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}); pss->____leftHanded = false; }
 
     auto* mods = GameplayModifiers::New_ctor();
     for (auto& raw : rs.modifiers) {
@@ -148,29 +156,32 @@ void LevelStarter::StartLevel(const DownloadedMap& dm) {
     }
 
     int division = Manager::I().Division();
-    if (division < 0 || division >= (int)dm.map.keys.size()) division = 0;
-    if (dm.map.keys.empty()) { LOGE("Map has no keys"); inLevel_ = false; return; }
-    const MapKey& mk = dm.map.keys[division];
-    auto* characteristic = chars->GetBeatmapCharacteristicBySerializedName(StringW(mk.characteristic));
+    if (division < 0 || division >= (int)dm->map.keys.size()) division = 0;
+    if (dm->map.keys.empty()) { LOGE("Map has no keys"); inLevel_ = false; return; }
+    const MapKey& mk = dm->map.keys[division];
+    BeatmapCharacteristicSO* characteristic = nullptr;
+    for (auto c : chars->____beatmapCharacteristics)      // elements are UnityW<BeatmapCharacteristicSO>
+        if (c && std::string(c->____serializedName) == mk.characteristic) { characteristic = c.ptr(); break; }
     if (!characteristic) { LOGE("Unknown characteristic [%s]", mk.characteristic.c_str()); inLevel_ = false; return; }
     auto difficulty = (BeatmapDifficulty)mk.difficulty;
 
-    BeatmapLevel* level = dm.level.ptr();
-    BeatmapKey key(StringW(dm.levelId), characteristic, difficulty);      // [VERIFY] struct ctor in bs-cordl
+    BeatmapLevel* level = dm->level.ptr();
+    BeatmapKey key(characteristic, difficulty, StringW(dm->levelId));      // argument order of this bs-cordl version
     ColorScheme* beatmapScheme = level->GetColorScheme(characteristic, difficulty);
 
-    std::function<void(StandardLevelScenesTransitionSetupDataSO*, LevelCompletionResults*)> fin =
-        [this](StandardLevelScenesTransitionSetupDataSO* a, LevelCompletionResults* b) { HandleFinished(a, b); };
-    auto finished = custom_types::MakeDelegate<System::Action_2<StandardLevelScenesTransitionSetupDataSO*, LevelCompletionResults*>*>(fin);
+    std::function<void(UnityW<StandardLevelScenesTransitionSetupDataSO>, LevelCompletionResults*)> fin =
+        [this](UnityW<StandardLevelScenesTransitionSetupDataSO> a, LevelCompletionResults* b) { HandleFinished(a.ptr(), b); };
+    auto finished = custom_types::MakeDelegate<System::Action_2<UnityW<StandardLevelScenesTransitionSetupDataSO>, LevelCompletionResults*>*>(fin);
 
     serverStopped_ = false; confirmQuit = false;
-    LOGI("Starting level [%s]", dm.map.name.c_str());
+    LOGI("Starting level [%s]", dm->map.name.c_str());
     // [VERIFY] 1.40.8 signature: ..., string backButtonText, bool testNoteCutSounds, bool startPaused, Action beforeSwitch,
     //          Action<DiContainer> afterSwitch, Action_2 finished, Action_2 restarted, RecordingToolManager.SetupData? recording
     helper->StartStandardLevel(
         StringW("screw yo analytics"), key, level, nullptr, overrideScheme,
         setup->get_colorSchemesSettings()->ShouldOverrideLightshowColors(), beatmapScheme, mods, pss, nullptr, envs,
-        StringW(""), false, false, nullptr, nullptr, finished, nullptr, nullptr);
+        StringW(""), false, false, nullptr, nullptr, finished, nullptr,
+        System::Nullable_1<GlobalNamespace::RecordingToolManager_SetupData>{});
 }
 
 // ------------------------------------------------------------------ end
@@ -180,18 +191,18 @@ void LevelStarter::HandleFinished(void* setupPtr, void* resultsPtr) {
     inLevel_ = false; confirmQuit = false; noEnergyNextMap = false;
     if (serverStopped_) { serverStopped_ = false; LOGI("Level stopped by server, score not submitted"); return; }
     // do not submit when the level was interrupted by something other than the player quitting
-    if (results->____levelEndStateType == LevelCompletionResults::LevelEndStateType::Incomplete &&
-        results->____levelEndAction != LevelCompletionResults::LevelEndAction::Quit) return;
+    if (results->___levelEndStateType == LevelCompletionResults::LevelEndStateType::Incomplete &&
+        results->___levelEndAction != LevelCompletionResults::LevelEndAction::Quit) return;
 
     float maxScore = (float)ScoreModel::ComputeMaxMultipliedScoreForBeatmap(setup->get_transformedBeatmapData());
-    float pct = maxScore > 0 ? (float)results->____multipliedScore / maxScore : 0.f;
-    int score = results->____modifiedScore;
-    bool failed = results->____levelEndStateType != LevelCompletionResults::LevelEndStateType::Cleared;
+    float pct = maxScore > 0 ? (float)results->___multipliedScore / maxScore : 0.f;
+    int score = results->___modifiedScore;
+    bool failed = results->___levelEndStateType != LevelCompletionResults::LevelEndStateType::Cleared;
 
-    lastResult.valid = true; lastResult.mapName = current_.map.name; lastResult.score = score; lastResult.percentage = pct; lastResult.failed = failed;
+    lastResult.valid = true; lastResult.mapName = current_->map.name; lastResult.score = score; lastResult.percentage = pct; lastResult.failed = failed;
     LOGI("Level finished: score %d (%.2f%%)", score, pct * 100.f);
-    Manager::I().SubmitScore(current_.index, score, pct);
-    Manager::I().RequestLeaderboard(current_.index);
+    Manager::I().SubmitScore(current_->index, score, pct);
+    Manager::I().RequestLeaderboard(current_->index);
     if (onLevelFinished) onLevelFinished();
 }
 
