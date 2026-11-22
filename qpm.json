@@ -8,13 +8,14 @@
     "version": "1.0.0",
     "url": null,
     "additionalData": {
-      "overrideSoName": "libsynapse.so"
+      "overrideSoName": "libsynapse.so",
+      "cmake": true
     }
   },
   "workspace": {
     "scripts": {
       "build": [
-        "cmake -G \"Ninja\" -DCMAKE_BUILD_TYPE=\"RelWithDebInfo\" -B build",
+        "cmake -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -B build",
         "cmake --build ./build"
       ],
       "clean": [
@@ -62,7 +63,7 @@
     },
     {
       "id": "scotland2",
-      "versionRange": "^0.1.6",
+      "versionRange": "=0.1.6",
       "additionalData": {
         "includeQmod": false
       }
