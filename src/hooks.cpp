@@ -5,6 +5,7 @@
 // reference and the dynamic linker binds it when the mod is loaded in the game.
 #pragma weak A64HookFunction
 
+#include <android/log.h>
 #include "beatsaber-hook/shared/utils/hooking.hpp"
 #include "GlobalNamespace/GameEnergyCounter.hpp"
 #include "GlobalNamespace/PauseMenuManager.hpp"
@@ -51,6 +52,11 @@ MAKE_HOOK_MATCH(GameEnergyCounter_ProcessEnergyChange, &GameEnergyCounter::Proce
 }
 
 void InstallSynapseHooks() {
+    // If the hooking engine symbol was not found at load time, calling it would crash the game at startup.
+    if (A64HookFunction == nullptr) {
+        __android_log_print(ANDROID_LOG_ERROR, "Synapse", "Hook engine (A64HookFunction) not available: pause/noEnergy rules disabled");
+        return;
+    }
     INSTALL_HOOK(HookLogger, PauseMenuManager_MenuButtonPressed);
     INSTALL_HOOK(HookLogger, PauseMenuManager_RestartButtonPressed);
     INSTALL_HOOK(HookLogger, PauseMenuManager_Start);
