@@ -75,39 +75,6 @@ Versions in `qpm.json` come from recent Beat Saber 1.40.8 mods. Adjust them if `
 
 ---
 
-### 🧪 Testing Status
-
-*✅ Verified*
-
-Tested on PC against reference tools:
-
-- Wire protocol against a fake 2Synapse server
-- MD5 against "md5sum"
-- AES-128/256-CBC against "openssl"
-- ZIP extraction (stored/deflate)
-- ZIP-slip rejection
-- Profanity filter
-- ISO dates
-
-*⚠️ Not Yet Verified*
-
-The project has not been compiled against the real game headers.
-
-Everything involving IL2CPP, BSML and SongCore may require signature fixes.
-
-The following points are flagged with "[VERIFY]" in the source code:
-
-- SongCore "API::Loading::LoadPath"
-- "StartStandardLevel" arguments (including the last "RecordingToolManager.SetupData" argument)
-- "BeatmapKey" constructor
-- "LevelCompletionResults" field names
-- "FlowCoordinator" / "PauseMenuManager" private field names ("____name" format used by cordl)
-- "PauseController::HandlePauseMenuManagerDidPressMenuButton"
-
----
-
-## 🔄 Differences from the PC Mod
-
 ### 🆔 Identity
 
 - A random numeric ID is generated in "Configs/Synapse.json".
@@ -170,4 +137,4 @@ AI assistance: ClaudeAI
 
 ---
 
-Synapse (Quest) 1.0.0 — Unofficial Beat Saber Quest port.
+Synapse (Quest) 1.1.0 — Unofficial Beat Saber Quest port.
